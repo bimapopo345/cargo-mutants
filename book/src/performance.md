@@ -61,6 +61,27 @@ env TMPDIR=/ram cargo mutants
 
 Some Rust build directories can be multiple gigabytes in size, and if you use `cargo mutants -j` there will be several directories of that size. Be careful that the ramdisk does not use so much memory that it causes the system to swap.
 
+## Antivirus and Gatekeeper
+
+Antivirus scanners and macOS's Gatekeeper/XProtect inspect every process that's executed, and cargo-mutants builds and runs a fresh test binary for every mutant, so that inspection cost is paid hundreds or thousands of times. Excluding the build from scanning can make a large difference.
+
+On macOS, add your terminal to the Developer Tools list so that the processes it starts are not scanned by XProtect:
+
+```shell
+sudo spctl developer-mode enable-terminal
+```
+
+Then enable your terminal under System Settings > Privacy & Security > Developer Tools, restart the terminal, and run `cargo clean` before the next `cargo mutants`. See <https://nexte.st/book/antivirus-gatekeeper.html> for more detail.
+
+On Windows, exclude the project's `target` directory and the temporary directory where cargo-mutants makes its scratch copies, in Microsoft Defender or whichever scanner is active. For example, from an elevated PowerShell:
+
+```powershell
+Add-MpPreference -ExclusionPath "$env:TEMP"
+Add-MpPreference -ExclusionPath "C:\code\my-project\target"
+```
+
+Only exclude directories that hold code you trust: an exclusion is also a hole that other software could use.
+
 ## Using faster linkers
 
 Because cargo-mutants does many incremental builds, link time is important, especially if the test suite is relatively fast.

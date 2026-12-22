@@ -15,6 +15,8 @@
 
 - Fixed: Shorter temporary directory names on Windows, to reduce the risk of running into the 260-character path limit.
 
+- Docs: Suggest excluding the build and scratch directories from antivirus and Gatekeeper, which otherwise inspect every test binary that cargo-mutants runs ([#189](https://github.com/sourcefrog/cargo-mutants/issues/189)).
+
 - Fixed: Support for Illumos, by updating to `fs4`.
 
 ## 27.1.0
